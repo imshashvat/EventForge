@@ -74,6 +74,8 @@ export type AuditAction =
   | "role.assign" | "role.revoke"
   // Exports
   | "export.create" | "export.download"
+  // Teams
+  | "team.create" | "team.join" | "team.leave"
   // Auth
   | "auth.sign_up" | "auth.sign_in" | "auth.password_reset" | "auth.mfa_enable";
 

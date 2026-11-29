@@ -1,4 +1,4 @@
-﻿/**
+/**
  * core/db/schema ? Drizzle ORM table definitions.
  *
  * These MUST reflect the hand-written SQL migrations in db/migrations/*.sql.
@@ -207,6 +207,25 @@ export const teams = app.table(
     unique("uq_teams_event_code").on(t.eventId, t.joinCode),
     index("teams_event_idx").on(t.eventId),
   ],
+);
+
+// ?? team_members (migration 0003) ????????????????????????????????????????????????
+
+export const teamMembers = app.table(
+  "team_members",
+  {
+    teamId: uuid("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    participantId: uuid("participant_id")
+      .notNull()
+      .references(() => participants.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "restrict" }),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.teamId, t.participantId] })],
 );
 
 // ?? entries (migration 0003) ??????????????????????????????????????????????????

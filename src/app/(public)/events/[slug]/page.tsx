@@ -26,9 +26,24 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const event = await getEventBySlug(slug);
   if (!event) return { title: "Event not found — EventForge" };
+  const appUrl = process.env["NEXT_PUBLIC_APP_URL"] ?? "";
+  const title = `${event.name} — EventForge`;
+  const description =
+    event.tagline ?? event.description ?? "Join this event on EventForge.";
   return {
-    title: `${event.name} — EventForge`,
-    description: event.tagline ?? event.description ?? undefined,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      url: `${appUrl}/events/${slug}`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
