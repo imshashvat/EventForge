@@ -19,7 +19,7 @@ const envSchema = z.object({
 
   // Database (pooled — transaction mode)
   DATABASE_URL: z.string().url(),
-  DATABASE_READONLY_URL: z.string().url(),
+  DATABASE_READONLY_URL: z.string().url().optional(),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(20).default(2),
   DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).default(5000),
 

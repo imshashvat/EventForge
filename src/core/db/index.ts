@@ -27,7 +27,7 @@ const poolClient = postgres(env.DATABASE_URL, {
   prepare: false,
 });
 
-const poolClientRo = postgres(env.DATABASE_READONLY_URL, {
+const poolClientRo = postgres(env.DATABASE_READONLY_URL ?? env.DATABASE_URL, {
   max: env.DB_POOL_MAX,
   idle_timeout: 20,
   connect_timeout: 10,
