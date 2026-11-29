@@ -26,10 +26,15 @@ jobs:
           APP_URL: ${{ secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          set -euo pipefail
-          test -n "$APP_URL" && test -n "$CRON_SECRET"
+          echo "APP_URL length: ${#APP_URL}"
+          echo "CRON_SECRET length: ${#CRON_SECRET}"
+          if [ -z "$APP_URL" ]; then echo "ERROR: APP_URL secret is empty"; exit 1; fi
+          if [ -z "$CRON_SECRET" ]; then echo "ERROR: CRON_SECRET secret is empty"; exit 1; fi
+          echo "Calling: $APP_URL/api/v1/internal/jobs"
           code=$(curl -sS -L -o /tmp/out.json -w "%{http_code}" -X POST \
             -H "Authorization: Bearer $CRON_SECRET" \
-            --max-time 60 "$APP_URL/api/v1/internal/jobs")
+            --max-time 60 "$APP_URL/api/v1/internal/jobs" || echo "curl_failed")
+          echo "HTTP code: $code"
           cat /tmp/out.json; echo
-          test "$code" = "200"
+          if [ "$code" != "200" ]; then echo "ERROR: Expected 200, got $code"; exit 1; fi
+          echo "Success"
