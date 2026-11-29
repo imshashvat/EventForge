@@ -82,7 +82,7 @@ export async function claimJobs(type?: JobType): Promise<Job[]> {
   // Dead-letter stale running jobs that have exhausted their attempts (they would
   // otherwise stay 'running' forever). DB clock only (R-TIME-01).
   await db.execute(sql`
-    UPDATE jobs
+    UPDATE app.jobs
     SET status = 'dead', last_error = COALESCE(last_error, 'stale: attempts exhausted')
     WHERE status = 'running'
       AND heartbeat_at < now() - make_interval(secs => ${STALE_JOB_MS / 1000})
@@ -90,13 +90,13 @@ export async function claimJobs(type?: JobType): Promise<Job[]> {
   `);
 
   const claimed = await db.execute<Job>(sql`
-    UPDATE jobs
+    UPDATE app.jobs
     SET status = 'running',
         started_at = now(),
         heartbeat_at = now(),
         attempts = attempts + 1
     WHERE id IN (
-      SELECT id FROM jobs
+      SELECT id FROM app.jobs
       WHERE ((status = 'queued' AND run_at <= now())
          OR (status = 'running'
              AND heartbeat_at < now() - make_interval(secs => ${STALE_JOB_MS / 1000})
@@ -118,10 +118,10 @@ export async function claimJobs(type?: JobType): Promise<Job[]> {
  */
 export async function ensureJob(type: JobType, payload: unknown = {}): Promise<boolean> {
   const res = await db.execute<{ id: string }>(sql`
-    INSERT INTO jobs (type, payload)
+    INSERT INTO app.jobs (type, payload)
     SELECT ${type}, ${JSON.stringify(payload)}::jsonb
     WHERE NOT EXISTS (
-      SELECT 1 FROM jobs WHERE type = ${type} AND status IN ('queued', 'running')
+      SELECT 1 FROM app.jobs WHERE type = ${type} AND status IN ('queued', 'running')
     )
     RETURNING id
   `);
